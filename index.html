@@ -5,6 +5,7 @@
 <title>Das vertauschte Schliessfach</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eae4d5;color:#182f2a;font:1.06rem/1.55 system-ui,sans-serif}main{max-width:52rem;margin:auto;padding:clamp(1rem,5vw,3.5rem)}header{border-bottom:3px double #617269;padding-bottom:1rem}h1,h2{font-family:Georgia,serif;line-height:1.12}h1{font-size:clamp(2.4rem,7vw,4.5rem);margin:.3em 0}h2{font-size:1.8rem}ul{padding-left:1.4em}li{margin:.45em 0}.lockers{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.6rem}label{display:block;font-weight:650}.locker{background:#34594f;color:white;padding:1rem;border-radius:4px}.locker::before{content:"";display:block;width:2.5rem;height:.3rem;border-block:2px solid #adc1b6;margin-bottom:.6rem}select,input,button{font:inherit;padding:.55rem;border:1px solid #52685c;border-radius:3px}select{width:100%;margin-top:.4rem}button{margin-top:1rem;background:#173e34;color:white;cursor:pointer}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{padding:.4em;text-align:center;border-bottom:1px solid #95a79b}input{width:8em;letter-spacing:.2em}p[role=status]{font-weight:bold}
+.finale{margin:1.6rem 0;padding:clamp(1rem,4vw,2rem);background:#163c33;color:#fff8e7;border:4px double #dcbd78;border-radius:8px;text-align:center}.finale h3{font:700 clamp(1.7rem,5vw,2.6rem)/1.1 Georgia,serif;margin:.3em 0}.finale p{margin:.6rem 0}.coords{display:block;color:#ffe29b;font-size:clamp(1.5rem,5vw,2.65rem);font-variant-numeric:tabular-nums}.coords span{white-space:nowrap}
 </style>
 <main><header><h1>Das vertauschte Schliessfach</h1></header>
 <section><h2>Die Fundstücke</h2><p>Bei der Übergabe im Fundbüro ist die Liste verloren gegangen. Sechs Fundstücke liegen in sechs Schliessfächern, von links nach rechts nummeriert. Geblieben sind vier Notizen.</p>
@@ -12,7 +13,7 @@
 <form id="sort"><div class="lockers"></div><button>Belegung prüfen</button></form><p role="status" id="hint"></p></section>
 <section id="safe" hidden><h2 tabindex="-1">Die verschlossene Kassette</h2><p>Neben der Kassette liegt ein Zettel mit fünf früheren Versuchen. Die Zahlen geben jeweils genau an, wie viele Ziffern stimmen. Jede Ziffer des Codes kommt höchstens einmal vor. Eine Null am Anfang ist erlaubt.</p>
 <table><thead><tr><th>Versuch</th><th>Richtiger Platz</th><th>Falscher Platz</th></tr></thead><tbody></tbody></table>
-<form id="unlock"><label for="code">Vierstelliger Code</label><input id="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"> <button>Kassette öffnen</button></form><p role="status" id="result"></p></section></main>
+<form id="unlock"><label for="code">Vierstelliger Code</label><input id="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"> <button>Kassette öffnen</button></form><p role="status" id="result"></p><div class="finale" id="finale" hidden tabindex="-1"><h3>Die Kassette springt auf.</h3><p><strong>Gratuliere, du hast das Rätsel gelöst!</strong></p><p>Die Finalkoordinaten für GCC1BFK sind <strong class="coords"><span>N 47° 23.675</span> <span>E 008° 33.579.</span></strong></p></div></section></main>
 <script>
 const items = ['Handschuh','Kamera','Portemonnaie','Schirm','Uhr','Schlüssel'];
 const sort = document.querySelector('#sort');
@@ -53,7 +54,43 @@ document.querySelector('#unlock').onsubmit = event => {
     return digits.filter((digit,i) => digit === code[i]).length === right &&
       digits.filter(digit => code.includes(digit)).length === right + wrong;
   });
-  document.querySelector('#result').textContent = correct ? 'Die Kassette springt auf. Gratuliere, du hast das Rätsel gelöst! Die Finalkoordinaten für GCC1BFK sind N 47° 23.675 E 008° 33.579.' : 'Das Schloss bleibt zu. Prüfe deinen Code anhand der fünf Versuche.';
+  const result = document.querySelector('#result');
+  if (!correct) {
+    result.textContent = 'Das Schloss bleibt zu. Prüfe deinen Code anhand der fünf Versuche.';
+    return;
+  }
+  result.textContent = '';
+  event.currentTarget.hidden = true;
+  const finale = document.querySelector('#finale');
+  finale.hidden = false;
+  finale.focus();
+  playFanfare().catch(() => {});
 };
+
+async function playFanfare() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  const context = new Audio();
+  try {
+    await context.resume();
+    const start = context.currentTime + 0.03;
+    const notes = [[0,392,.16],[.18,523.25,.16],[.36,659.25,.2],[.59,783.99,.52],[.59,523.25,.52]];
+    for (const [offset, frequency, duration] of notes) {
+      const tone = context.createOscillator();
+      const volume = context.createGain();
+      const at = start + offset;
+      tone.type = 'triangle';
+      tone.frequency.value = frequency;
+      volume.gain.setValueAtTime(.0001, at);
+      volume.gain.exponentialRampToValueAtTime(.14, at + .025);
+      volume.gain.exponentialRampToValueAtTime(.0001, at + duration);
+      tone.connect(volume).connect(context.destination);
+      tone.start(at);
+      tone.stop(at + duration);
+    }
+  } finally {
+    setTimeout(() => context.close().catch(() => {}), 1600);
+  }
+}
 </script>
 </html>
