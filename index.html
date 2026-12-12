@@ -11,7 +11,7 @@
 <section><h2>Die Fundstücke</h2><p>Bei der Übergabe im Fundbüro ist die Liste verloren gegangen. Sechs Fundstücke liegen in sechs Schliessfächern, von links nach rechts nummeriert. Geblieben sind vier Notizen.</p>
 <ul><li>Die Kamera liegt direkt rechts vom Handschuh.</li><li>Die Uhr liegt direkt links vom Schlüssel.</li><li>Der Schirm liegt genau zwei Fachnummern rechts von der Kamera.</li><li>Das Portemonnaie liegt irgendwo links von der Uhr.</li></ul>
 <form id="sort"><div class="lockers"></div><button>Belegung prüfen</button></form><p role="status" id="hint"></p></section>
-<section id="safe" hidden><h2 tabindex="-1">Die verschlossene Kassette</h2><p>Neben der Kassette liegt ein Zettel mit fünf früheren Versuchen. Die Zahlen geben jeweils genau an, wie viele Ziffern stimmen. Jede Ziffer des Codes kommt höchstens einmal vor. Eine Null am Anfang ist erlaubt.</p>
+<section id="safe" hidden><p id="round-two" tabindex="-1"><strong>Gut kombiniert!</strong> Du hast alle sechs Fundstücke richtig einsortiert. Weiter zu Runde 2!</p><h2>Die verschlossene Kassette</h2><p>Neben der Kassette liegt ein Zettel mit fünf früheren Versuchen. Die Zahlen geben jeweils genau an, wie viele Ziffern stimmen. Jede Ziffer des Codes kommt höchstens einmal vor. Eine Null am Anfang ist erlaubt.</p>
 <table><thead><tr><th>Versuch</th><th>Richtiger Platz</th><th>Falscher Platz</th></tr></thead><tbody></tbody></table>
 <form id="unlock"><label for="code">Vierstelliger Code</label><input id="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"> <button>Kassette öffnen</button></form><p role="status" id="result"></p><div class="finale" id="finale" hidden tabindex="-1"><h3>Die Kassette springt auf.</h3><p><strong>Gratuliere, du hast das Rätsel gelöst!</strong></p><p>Die Finalkoordinaten für GCC1BFK sind <strong class="coords"><span>N 47° 23.675</span> <span>E 008° 33.579.</span></strong></p></div></section></main>
 <script>
@@ -38,7 +38,7 @@ sort.onsubmit = event => {
     for (const select of selects) select.disabled = true;
     sort.querySelector('button').hidden = true;
     safe.hidden = false;
-    safe.querySelector('h2').focus();
+    document.querySelector('#round-two').focus();
   }
 };
 const attempts = [['6821',1,0],['6149',0,1],['2065',1,2],['7389',0,0],['7805',1,1]];
