@@ -53,7 +53,7 @@ document.querySelector('#unlock').onsubmit = event => {
     return digits.filter((digit,i) => digit === code[i]).length === right &&
       digits.filter(digit => code.includes(digit)).length === right + wrong;
   });
-  document.querySelector('#result').textContent = correct ? 'Die Kassette springt auf. Gratuliere, du hast das Rätsel gelöst!' : 'Das Schloss bleibt zu. Prüfe deinen Code anhand der fünf Versuche.';
+  document.querySelector('#result').textContent = correct ? 'Die Kassette springt auf. Gratuliere, du hast das Rätsel gelöst! Die Finalkoordinaten für GCC1BFK sind N 47° 23.675 E 008° 33.579.' : 'Das Schloss bleibt zu. Prüfe deinen Code anhand der fünf Versuche.';
 };
 </script>
 </html>
