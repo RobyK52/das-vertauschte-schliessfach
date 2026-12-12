@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de-CH">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Das vertauschte Schliessfach</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eae4d5;color:#182f2a;font:1.06rem/1.55 system-ui,sans-serif}main{max-width:52rem;margin:auto;padding:clamp(1rem,5vw,3.5rem)}header{border-bottom:3px double #617269;padding-bottom:1rem}h1,h2{font-family:Georgia,serif;line-height:1.12}h1{font-size:clamp(2.4rem,7vw,4.5rem);margin:.3em 0}h2{font-size:1.8rem}ul{padding-left:1.4em}li{margin:.45em 0}.lockers{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.6rem}label{display:block;font-weight:650}.locker{background:#34594f;color:white;padding:1rem;border-radius:4px}.locker::before{content:"";display:block;width:2.5rem;height:.3rem;border-block:2px solid #adc1b6;margin-bottom:.6rem}select,input,button{font:inherit;padding:.55rem;border:1px solid #52685c;border-radius:3px}select{width:100%;margin-top:.4rem}button{margin-top:1rem;background:#173e34;color:white;cursor:pointer}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{padding:.4em;text-align:center;border-bottom:1px solid #95a79b}input{width:8em;letter-spacing:.2em}p[role=status]{font-weight:bold}
+</style>
+<main><header><h1>Das vertauschte Schliessfach</h1></header>
+<section><h2>Die Fundstücke</h2><p>Bei der Übergabe im Fundbüro ist die Liste verloren gegangen. Sechs Fundstücke liegen in sechs Schliessfächern, von links nach rechts nummeriert. Geblieben sind vier Notizen.</p>
+<ul><li>Die Kamera liegt direkt rechts vom Handschuh.</li><li>Die Uhr liegt direkt links vom Schlüssel.</li><li>Der Schirm liegt genau zwei Fachnummern rechts von der Kamera.</li><li>Das Portemonnaie liegt irgendwo links von der Uhr.</li></ul>
+<form id="sort"><div class="lockers"></div><button>Belegung prüfen</button></form><p role="status" id="hint"></p></section>
+<section id="safe" hidden><h2 tabindex="-1">Die verschlossene Kassette</h2><p>Neben der Kassette liegt ein Zettel mit fünf früheren Versuchen. Die Zahlen geben jeweils genau an, wie viele Ziffern stimmen. Jede Ziffer des Codes kommt höchstens einmal vor. Eine Null am Anfang ist erlaubt.</p>
+<table><thead><tr><th>Versuch</th><th>Richtiger Platz</th><th>Falscher Platz</th></tr></thead><tbody></tbody></table>
+<form id="unlock"><label for="code">Vierstelliger Code</label><input id="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"> <button>Kassette öffnen</button></form><p role="status" id="result"></p></section></main>
+<script>
+const items = ['Handschuh','Kamera','Portemonnaie','Schirm','Uhr','Schlüssel'];
+const sort = document.querySelector('#sort');
+const safe = document.querySelector('#safe');
+for (let i = 1; i <= items.length; i++) {
+  const label = document.createElement('label');
+  label.className = 'locker';
+  label.textContent = 'Fach ' + i;
+  const select = document.createElement('select');
+  select.required = true;
+  select.add(new Option('Auswählen',''));
+  for (const item of [...items].sort()) select.add(new Option(item,item));
+  label.append(select);
+  sort.querySelector('.lockers').append(label);
+}
+sort.onsubmit = event => {
+  event.preventDefault();
+  const selects = [...sort.querySelectorAll('select')];
+  const correct = selects.every((select,i) => select.value === items[i]);
+  document.querySelector('#hint').textContent = correct ? 'Alle Fundstücke sind zugeordnet. Im letzten Fach liegt eine Kassette.' : 'Die Belegung passt noch nicht zu allen vier Notizen.';
+  if (correct) {
+    for (const select of selects) select.disabled = true;
+    sort.querySelector('button').hidden = true;
+    safe.hidden = false;
+    safe.querySelector('h2').focus();
+  }
+};
+const attempts = [['6821',1,0],['6149',0,1],['2065',1,2],['7389',0,0],['7805',1,1]];
+for (const attempt of attempts) {
+  const row = document.querySelector('tbody').insertRow();
+  for (const value of attempt) row.insertCell().textContent = value;
+}
+document.querySelector('#unlock').onsubmit = event => {
+  event.preventDefault();
+  const code = document.querySelector('#code').value;
+  const correct = new Set(code).size === 4 && attempts.every(([guess,right,wrong]) => {
+    const digits = [...guess];
+    return digits.filter((digit,i) => digit === code[i]).length === right &&
+      digits.filter(digit => code.includes(digit)).length === right + wrong;
+  });
+  document.querySelector('#result').textContent = correct ? 'Die Kassette springt auf. Gratuliere, du hast das Rätsel gelöst!' : 'Das Schloss bleibt zu. Prüfe deinen Code anhand der fünf Versuche.';
+};
+</script>
+</html>
